@@ -77,10 +77,16 @@ const remove = asyncHandler(async (req, res) => {
 
   await Item.updateMany(
     { user: req.userId, folder: { $in: folderIds }, isTrashed: false },
-    { isTrashed: true, trashedAt: new Date() }
+    { isTrashed: true, trashedAt: new Date(), folder: null }
   );
 
   await Folder.deleteMany({ _id: { $in: folderIds }, user: req.userId });
+
+  // Also detach earlier trash entries and concurrent restores without resetting retention.
+  await Item.updateMany(
+    { user: req.userId, folder: { $in: folderIds } },
+    { $set: { folder: null } }
+  );
 
   return new ApiResponse(200, { deletedFolderIds: folderIds }, 'Folder deleted, its items were moved to Trash').send(
     res

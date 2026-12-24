@@ -4,23 +4,43 @@ const asyncHandler = require('../utils/asyncHandler');
 const ApiResponse = require('../utils/ApiResponse');
 const minioService = require('../services/minio.service');
 const logger = require('../utils/logger');
+const ApiError = require('../utils/ApiError');
 
-/** Shared by the "empty trash" endpoint and the scheduled auto-purge job. */
+// Recheck the original trash entry atomically. Once deletion starts, a retry
+// can finish it even after a crash, but restore must never expose partial data.
+async function deleteItem(candidate, filter) {
+  const item = await Item.findOneAndUpdate(
+    { ...filter, _id: candidate._id, isTrashed: candidate.isTrashed, trashedAt: candidate.trashedAt ?? null },
+    { $set: { deletionPending: true, isTrashed: true, trashedAt: candidate.trashedAt ?? new Date() } },
+    { new: true }
+  );
+  if (!item) return 0;
+
+  try {
+    await minioService.deleteItemObjects(item);
+  } catch (err) {
+    logger.warn('Item deletion pending', String(item._id), err.code);
+    throw new ApiError(503, 'Storage deletion incomplete. Retry permanent deletion.');
+  }
+  await FileShare.deleteMany({ item: item._id });
+  const result = await Item.deleteOne({ _id: item._id, deletionPending: true });
+  return result.deletedCount;
+}
+
 async function permanentlyDeleteItems(filter) {
-  const items = await Item.find(filter);
-  if (items.length === 0) return 0;
-
-  const objectKeys = items.flatMap((item) => [
-    item.fileMeta?.objectKey,
-    item.fileMeta?.thumbnailObjectKey,
-    item.urlMeta?.thumbnailObjectKey,
-  ]);
-  await minioService.removeObjects(objectKeys);
-
-  const itemIds = items.map((item) => item._id);
-  await FileShare.deleteMany({ item: { $in: itemIds } });
-  await Item.deleteMany({ _id: { $in: itemIds } });
-  return items.length;
+  const items = await Item.find(filter).select('_id isTrashed trashedAt').lean();
+  let count = 0;
+  let failure;
+  for (const item of items) {
+    try {
+      count += await deleteItem(item, filter);
+    } catch (err) {
+      if (err.statusCode !== 503) throw err;
+      failure = err;
+    }
+  }
+  if (failure) throw failure;
+  return count;
 }
 
 const emptyTrash = asyncHandler(async (req, res) => {
@@ -36,4 +56,4 @@ async function autoPurgeExpiredTrash(retentionDays) {
   return deletedCount;
 }
 
-module.exports = { emptyTrash, autoPurgeExpiredTrash, permanentlyDeleteItems };
+module.exports = { deleteItem, emptyTrash, autoPurgeExpiredTrash, permanentlyDeleteItems };

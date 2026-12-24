@@ -47,7 +47,17 @@ async function removeObjects(objectKeys = []) {
   }
 }
 
+// Unlike best-effort cleanup, permanent deletion must propagate storage errors.
+// Single-key DELETE is idempotent and avoids partial failures in bulk responses.
+async function deleteItemObjects(item) {
+  const keys = [item.fileMeta?.objectKey, item.fileMeta?.thumbnailObjectKey, item.urlMeta?.thumbnailObjectKey];
+  for (const key of new Set(keys.filter(Boolean))) {
+    await minioClient.removeObject(BUCKET, key);
+  }
+}
+
 module.exports = {
+  deleteItemObjects,
   BUCKET,
   uploadBuffer,
   getObjectStream,

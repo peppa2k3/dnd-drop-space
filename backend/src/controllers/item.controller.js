@@ -5,7 +5,8 @@ const ApiResponse = require('../utils/ApiResponse');
 const { parsePagination, buildMeta } = require('../utils/pagination');
 const { findOrCreateTagIds } = require('../services/tag.service');
 const urlMetaService = require('../services/urlMeta.service');
-const minioService = require('../services/minio.service');
+const Folder = require('../models/Folder');
+const { deleteItem } = require('./trash.controller');
 
 const SORTABLE_FIELDS = {
   createdAt: 'createdAt',
@@ -214,27 +215,29 @@ const restoreFromTrash = asyncHandler(async (req, res) => {
   const item = await Item.findOne({ _id: req.params.id, user: req.userId, isTrashed: true });
   if (!item) throw ApiError.notFound('Item not found in Trash');
 
-  item.isTrashed = false;
-  item.trashedAt = null;
-  await item.save();
+  const changes = { isTrashed: false, trashedAt: null };
+  if (item.folder && !(await Folder.exists({ _id: item.folder, user: req.userId }))) {
+    changes.folder = null;
+  }
+  const restored = await Item.findOneAndUpdate(
+    {
+      _id: item._id, user: req.userId, isTrashed: true, deletionPending: { $ne: true },
+      trashedAt: item.trashedAt ?? null, folder: item.folder ?? null,
+    },
+    { $set: changes },
+    { new: true }
+  );
+  if (!restored) throw ApiError.conflict('Trash entry changed or permanent deletion started');
 
-  return new ApiResponse(200, { item: attachResourceUrls(item) }, 'Restored').send(res);
+  return new ApiResponse(200, { item: attachResourceUrls(restored) }, 'Restored').send(res);
 });
 
 const permanentlyDelete = asyncHandler(async (req, res) => {
-  const item = await Item.findOne({ _id: req.params.id, user: req.userId });
+  const filter = { _id: req.params.id, user: req.userId };
+  const item = await Item.findOne(filter);
   if (!item) throw ApiError.notFound('Item not found');
 
-  if (item.type === 'file') await require('../models/FileShare').deleteMany({ item: item._id });
-
-  if (item.type === 'file') {
-    await minioService.removeObjects([item.fileMeta?.objectKey, item.fileMeta?.thumbnailObjectKey]);
-  }
-  if (item.type === 'url' && item.urlMeta?.thumbnailObjectKey) {
-    await minioService.removeObject(item.urlMeta.thumbnailObjectKey);
-  }
-
-  await item.deleteOne();
+  if (!(await deleteItem(item, filter))) throw ApiError.conflict('Item changed during deletion');
   return new ApiResponse(200, null, 'Permanently deleted').send(res);
 });
 

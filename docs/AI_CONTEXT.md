@@ -2,6 +2,10 @@
 
 Cập nhật: 2026-10-09. Nguồn: README và code; chi tiết ở [tiến độ prompt](../prompts/README.md).
 
+## Đang kiểm tra
+
+[012](../prompts/progress/012-trash-integrity.md) sửa khôi phục và xóa vĩnh viễn. Chờ kiểm thử MongoDB 4.0 và MinIO.
+
 ## Sản phẩm hiện có
 DND Drop Space (trước đây là Personal Knowledge Hub): kho cá nhân cho ghi chú Markdown, bookmark và tệp. Code có auth JWT, thư mục, tags, yêu thích, tìm kiếm, thùng rác, dashboard, upload/thumbnail/streaming, React PWA, bạn bè, nhóm và chia sẻ tệp. Chưa có bulk actions và preview nội dung Office.
 

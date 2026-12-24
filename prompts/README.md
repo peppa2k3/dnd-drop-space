@@ -18,5 +18,6 @@ Luồng: `backlog/` → `progress/` → `completed/`. Move cùng file, giữ ID;
 | [010-i18n](progress/010-multi-language.md) | Đa ngôn ngữ cho website | Code/build/lint/translation đạt; chờ kiểm tra trực quan vi/en/zh-CN |
 | [010-1](completed/010-1-fix-multi-language.md) | Sửa UI hiện key thay vì bản dịch | Hoàn tất code; runtime 9 locale, build Node 22 đạt; chưa push/deploy VPS |
 | [011](progress/011-cicd-refactor-workflow.md) | Production app-only trên Traefik, MongoDB 4.0/MinIO dùng chung | Code/config local đã chuẩn bị; chờ xác nhận hạ tầng và kiểm tra GitHub/VPS |
+| [012](progress/012-trash-integrity.md) | Khôi phục và dọn thùng rác | Đạt kiểm thử mô phỏng, chờ tích hợp |
 
 Code ban đầu ở commit `860f085`; không dựng lại lịch sử prompt chưa tồn tại.

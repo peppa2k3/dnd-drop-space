@@ -8,6 +8,7 @@
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
     "lint": "node scripts/check-syntax.js",
+    "test:trash": "node scripts/trash-regression.js",
     "test:smoke": "node scripts/smoke.js",
     "test:rbac": "node scripts/rbac-smoke.js",
     "test:collaboration": "node scripts/collaboration-smoke.js",

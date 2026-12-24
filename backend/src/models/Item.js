@@ -35,6 +35,7 @@ const itemSchema = new mongoose.Schema(
     tags: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Tag', index: true }],
 
     favorite: { type: Boolean, default: false, index: true },
+    deletionPending: { type: Boolean, default: false },
     isTrashed: { type: Boolean, default: false, index: true },
     trashedAt: { type: Date, default: null },
 
