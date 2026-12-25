@@ -7,5 +7,11 @@
   "saveProfile": "保存个人资料",
   "unableToSaveProfile": "无法保存个人资料",
   "usedValue1Value2": "使用过 {{value1}} / {{value2}}",
-  "usernameRequirements": "3–32 个小写字母、数字或下划线"
+  "usernameRequirements": "3–32 个小写字母、数字或下划线",
+  "setPassword": "设置密码",
+  "passwordHelp": "下次可使用 {{email}} 和密码登录，也可继续使用 Google。",
+  "passwordReady": "密码已设置。可使用 {{email}} 和新密码登录。",
+  "confirmGoogle": "请确认上方的 Google 账号以设置密码。",
+  "passwordLength": "至少 8 个字符，最多 72 字节。部分字符占多个字节。",
+  "setupFailed": "无法设置密码。请刷新后重试。"
 }

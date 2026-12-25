@@ -7,5 +7,11 @@
   "saveProfile": "Lưu hồ sơ",
   "unableToSaveProfile": "Không thể lưu hồ sơ",
   "usedValue1Value2": "Đã dùng {{value1}} / {{value2}}",
-  "usernameRequirements": "3–32 chữ thường, số hoặc dấu gạch dưới"
+  "usernameRequirements": "3–32 chữ thường, số hoặc dấu gạch dưới",
+  "setPassword": "Đặt mật khẩu",
+  "passwordHelp": "Lần sau, bạn có thể đăng nhập bằng {{email}} và mật khẩu hoặc tiếp tục dùng Google.",
+  "passwordReady": "Đã đặt mật khẩu. Bạn có thể đăng nhập bằng {{email}} và mật khẩu mới.",
+  "confirmGoogle": "Xác nhận lại bằng đúng tài khoản Google ở trên để đặt mật khẩu.",
+  "passwordLength": "Tối thiểu 8 ký tự, tối đa 72 byte. Ký tự có dấu có thể chiếm nhiều byte.",
+  "setupFailed": "Không thể thiết lập mật khẩu. Hãy tải lại trang và thử lại."
 }

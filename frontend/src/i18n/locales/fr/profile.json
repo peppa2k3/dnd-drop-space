@@ -7,5 +7,11 @@
   "saveProfile": "Enregistrer le profil",
   "unableToSaveProfile": "Impossible d'enregistrer le profil",
   "usedValue1Value2": "Utilisé {{value1}} / {{value2}}",
-  "usernameRequirements": "3 à 32 lettres minuscules, chiffres ou traits de soulignement"
+  "usernameRequirements": "3 à 32 lettres minuscules, chiffres ou traits de soulignement",
+  "setPassword": "Créer un mot de passe",
+  "passwordHelp": "Connectez-vous avec {{email}} et un mot de passe ou continuez avec Google.",
+  "passwordReady": "Mot de passe créé. Utilisez {{email}} et votre nouveau mot de passe.",
+  "confirmGoogle": "Confirmez le compte Google indiqué ci-dessus.",
+  "passwordLength": "8 caractères minimum, 72 octets maximum. Certains caractères occupent plusieurs octets.",
+  "setupFailed": "Configuration impossible. Actualisez la page et réessayez."
 }

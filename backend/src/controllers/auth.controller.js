@@ -117,6 +117,34 @@ const resetPassword = asyncHandler(async (req, res) => {
   return new ApiResponse(200, null, 'Password reset; log in again').send(res);
 });
 
+const passwordSetupStatus = asyncHandler(async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const available = Boolean(req.user.googleSub && await User.exists({ _id: req.userId, passwordHash: null }));
+  return new ApiResponse(200, { available, confirmGoogle: !req.recentGoogleLogin }).send(res);
+});
+
+const setupPassword = asyncHandler(async (req, res) => {
+  const { googleSub, email, sessionVersion } = req.user;
+  if (!googleSub) throw ApiError.forbidden('Google account required');
+  if (!req.recentGoogleLogin || req.body.idToken) {
+    if (!req.body.idToken) throw ApiError.forbidden('Confirm Google account');
+    const identity = await google.verifyIdToken(req.body.idToken);
+    if (identity.sub !== googleSub || identity.email !== email) {
+      throw ApiError.forbidden('Google account mismatch');
+    }
+  }
+
+  // A null match also covers a missing field on Google-only accounts.
+  // A concurrent password reset or another setup must never be overwritten.
+  const passwordHash = await User.hashPassword(req.body.password);
+  const result = await User.updateOne({
+    _id: req.userId, googleSub, email, status: 'active', sessionVersion,
+    emailVerifiedAt: { $ne: null }, passwordHash: null,
+  }, { $set: { passwordHash } });
+  if (!result.modifiedCount) throw ApiError.conflict('Password already set or account changed');
+  return new ApiResponse(200, null, 'Password set').send(res);
+});
+
 const googleConfig = (req, res) => new ApiResponse(200,
   { clientId: env.google.clientId || null }).send(res);
 
@@ -152,7 +180,7 @@ const googleLogin = asyncHandler(async (req, res) => {
     }
   }
   if (user.status !== 'active') throw ApiError.forbidden('Account disabled');
-  const { accessToken, refreshToken } = await tokenService.issueTokenPair(user, req.headers['user-agent']);
+  const { accessToken, refreshToken } = await tokenService.issueTokenPair(user, req.headers['user-agent'], 'google');
   setRefreshCookie(res, refreshToken);
   return new ApiResponse(200, { user: user.toSafeJSON(), accessToken }, 'Logged in with Google').send(res);
 });
@@ -175,7 +203,7 @@ const googleLink = asyncHandler(async (req, res) => {
   user.emailVerificationRequired = true;
   user.emailVerifiedAt = new Date();
   await user.save();
-  const { accessToken, refreshToken } = await tokenService.issueTokenPair(user, req.headers['user-agent']);
+  const { accessToken, refreshToken } = await tokenService.issueTokenPair(user, req.headers['user-agent'], 'google');
   setRefreshCookie(res, refreshToken);
   return new ApiResponse(200, { user: user.toSafeJSON(), accessToken }, 'Google account linked').send(res);
 });
@@ -229,4 +257,4 @@ const me = asyncHandler(async (req, res) => {
 
 module.exports = { register, resendVerification, verifyEmail, login, requestLoginOtp, loginWithOtp,
   forgotPassword, verifyResetOtp, resetPassword, googleConfig, googleLogin, googleLink,
-  refresh, logout, me };
+  passwordSetupStatus, setupPassword, refresh, logout, me };

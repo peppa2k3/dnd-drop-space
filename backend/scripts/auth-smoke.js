@@ -138,7 +138,26 @@ async function main() {
   assert.equal(googleUser.user.emailVerified, true);
   assert.equal(googleUser.user.role, 'user');
   assert.equal(googleUser.user.avatarUrl, 'https://lh3.googleusercontent.com/test');
-  await post('/auth/google', { idToken: tokenNew });
+  const setup = '/auth/password/setup';
+  const googleSession = { token: googleUser.accessToken };
+  assert.deepEqual(await data(setup, googleSession), { available: true, confirmGoogle: false });
+  await request(setup, { method: 'POST', body: { password }, status: 401 });
+  await request(setup, { ...googleSession, method: 'POST', body: { password: 'short' }, status: 400 });
+  await request(setup, { ...googleSession, method: 'POST', body: { password: '界'.repeat(25) }, status: 400 });
+  await request(setup, { ...googleSession, method: 'POST', body: { password, email }, status: 400 });
+  const otherToken = 'q'.repeat(100);
+  googleTokens.set(otherToken, { sub: 'another-account', email: googleEmail });
+  const ordinaryToken = require('../src/services/token.service').signAccessToken({ _id: googleUser.user.id });
+  const ordinary = { method: 'POST', token: ordinaryToken };
+  assert.equal((await data(setup, { token: ordinaryToken })).confirmGoogle, true);
+  await request(setup, { ...ordinary, body: { password }, status: 403 });
+  await request(setup, { ...ordinary, body: { password, idToken: otherToken }, status: 403 });
+  await request(setup, { ...googleSession, method: 'POST', body: { password } });
+  assert.equal((await data(setup, googleSession)).available, false);
+  await request(setup, { ...googleSession, method: 'POST', body: { password: newPassword }, status: 409 });
+  const localSession = await post('/auth/login', { email: googleEmail, password });
+  assert.equal(localSession.user.id, googleUser.user.id);
+  assert.equal((await post('/auth/google', { idToken: tokenNew })).user.id, googleUser.user.id);
   assert.equal(await User.countDocuments({ email: googleEmail }), 1);
 
   const pendingEmail = `auth-pending-${run}@gmail.com`;
@@ -148,10 +167,13 @@ async function main() {
   const pendingGoogleToken = 'p'.repeat(100);
   googleTokens.set(pendingGoogleToken, { sub: `google-pending-${run}`, email: pendingEmail,
     name: 'Pending Gmail', authoritative: true });
-  await post('/auth/google', { idToken: pendingGoogleToken });
+  const pendingSession = await post('/auth/google', { idToken: pendingGoogleToken });
   assert.equal((await User.findById(pendingUser._id).select('+passwordHash')).passwordHash, undefined);
   assert.equal(await User.countDocuments({ email: pendingEmail }), 1);
   await request('/auth/login', { method: 'POST', body: { email: pendingEmail, password }, status: 401 });
+  const pendingAccess = require('../src/services/token.service').signAccessToken({ _id: pendingSession.user.id });
+  await request(setup, { method: 'POST', token: pendingAccess, body: { password: newPassword, idToken: pendingGoogleToken } });
+  assert.equal((await post('/auth/login', { email: pendingEmail, password: newPassword })).user.id, pendingSession.user.id);
 
   const existingEmail = `auth-existing-${run}@gmail.com`;
   const existing = await User.create({ name: 'Existing', email: existingEmail,

@@ -4,6 +4,8 @@ Cập nhật: 2026-10-09. Nguồn: README và code; chi tiết ở [tiến độ
 
 ## Đang kiểm tra
 
+[013](../prompts/progress/013-google-password.md) cho tài khoản Google đặt mật khẩu lần đầu trong hồ sơ. Chờ kiểm thử tích hợp.
+
 [012](../prompts/progress/012-trash-integrity.md) sửa khôi phục và xóa vĩnh viễn. Chờ kiểm thử MongoDB 4.0 và MinIO.
 
 ## Sản phẩm hiện có

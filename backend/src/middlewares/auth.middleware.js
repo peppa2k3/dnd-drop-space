@@ -39,6 +39,9 @@ const authenticate = asyncHandler(async (req, res, next) => {
   if ((payload.ver || 0) !== user.sessionVersion) throw ApiError.unauthorized('Session revoked');
   if (!user.hasVerifiedEmail()) throw ApiError.forbidden('Email verification required');
 
+  // Rotation does not renew a recent Google sign-in.
+  req.recentGoogleLogin = payload.method === 'google' && Number.isInteger(payload.iat)
+    && Date.now() < (payload.iat + 600) * 1000;
   req.user = user;
   req.userId = payload.sub;
   next();

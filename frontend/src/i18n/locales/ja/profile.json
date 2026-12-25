@@ -7,5 +7,11 @@
   "saveProfile": "プロファイルの保存",
   "unableToSaveProfile": "プロフィールを保存できません",
   "usedValue1Value2": "中古 {{value1}} / {{value2}}",
-  "usernameRequirements": "3 ～ 32 個の小文字、数字、またはアンダースコア"
+  "usernameRequirements": "3 ～ 32 個の小文字、数字、またはアンダースコア",
+  "setPassword": "パスワードを設定",
+  "passwordHelp": "次回から {{email}} とパスワード、または Google でログインできます。",
+  "passwordReady": "設定しました。{{email}} と新しいパスワードでログインできます。",
+  "confirmGoogle": "上記の Google アカウントを確認してください。",
+  "passwordLength": "8 文字以上、72 バイト以内。一部の文字は複数バイトです。",
+  "setupFailed": "設定できません。再読み込みしてお試しください。"
 }

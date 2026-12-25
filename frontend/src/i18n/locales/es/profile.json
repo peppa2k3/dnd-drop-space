@@ -7,5 +7,11 @@
   "saveProfile": "Guardar perfil",
   "unableToSaveProfile": "No se puede guardar el perfil",
   "usedValue1Value2": "Usado {{value1}} / {{value2}}",
-  "usernameRequirements": "3 a 32 letras minúsculas, números o guiones bajos"
+  "usernameRequirements": "3 a 32 letras minúsculas, números o guiones bajos",
+  "setPassword": "Crear contraseña",
+  "passwordHelp": "Inicia sesión con {{email}} y contraseña o sigue usando Google.",
+  "passwordReady": "Contraseña creada. Usa {{email}} y tu nueva contraseña.",
+  "confirmGoogle": "Confirma la cuenta de Google indicada arriba.",
+  "passwordLength": "Mínimo 8 caracteres y máximo 72 bytes. Algunos caracteres ocupan varios bytes.",
+  "setupFailed": "No se pudo configurar la contraseña. Recarga la página e inténtalo de nuevo."
 }

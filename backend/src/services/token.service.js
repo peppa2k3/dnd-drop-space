@@ -3,8 +3,8 @@ const crypto = require('crypto');
 const env = require('../config/env');
 const RefreshToken = require('../models/RefreshToken');
 
-function signAccessToken(user) {
-  return jwt.sign({ kind: 'access', sub: user._id.toString(), ver: user.sessionVersion || 0 }, env.jwt.accessSecret, {
+function signAccessToken(user, method) {
+  return jwt.sign({ kind: 'access', method, sub: user._id.toString(), ver: user.sessionVersion || 0 }, env.jwt.accessSecret, {
     expiresIn: env.jwt.accessExpiresIn,
   });
 }
@@ -38,8 +38,8 @@ function expiryFromNow(durationStr) {
   return new Date(Date.now() + value * unitMs);
 }
 
-async function issueTokenPair(user, userAgent) {
-  const accessToken = signAccessToken(user);
+async function issueTokenPair(user, userAgent, method) {
+  const accessToken = signAccessToken(user, method);
   const refreshToken = signRefreshToken(user);
 
   await RefreshToken.create({

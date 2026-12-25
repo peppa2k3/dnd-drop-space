@@ -1,6 +1,8 @@
 import apiClient from './axiosClient';
 
 export const authApi = {
+  passwordSetupStatus: () => apiClient.get('/auth/password/setup').then((r) => r.data.data),
+  setupPassword: (password, idToken) => apiClient.post('/auth/password/setup', { password, idToken }),
   register: (payload) => apiClient.post('/auth/register', payload).then((r) => r.data.data),
   login: (payload) => apiClient.post('/auth/login', payload).then((r) => r.data.data),
   refresh: () => apiClient.post('/auth/refresh').then((r) => r.data.data),

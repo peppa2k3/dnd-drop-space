@@ -20,7 +20,12 @@ const passwordResetSchema = emailSchema.extend({
   password: z.string().min(8).max(128),
 });
 const googleSchema = z.object({ idToken: z.string().min(100).max(8192) }).strict();
+const setupPasswordSchema = z.object({
+  password: registerSchema.shape.password.refine((value) => Buffer.byteLength(value, 'utf8') <= 72,
+    'Password exceeds 72 bytes'),
+  idToken: googleSchema.shape.idToken.optional(),
+}).strict();
 const googleLinkSchema = z.object({ linkToken: z.string().min(100).max(2048),
   code: otpCodeSchema }).strict();
 
-module.exports = { registerSchema, loginSchema, emailSchema, codeSchema, passwordResetSchema, googleSchema, googleLinkSchema };
+module.exports = { registerSchema, loginSchema, emailSchema, codeSchema, passwordResetSchema, setupPasswordSchema, googleSchema, googleLinkSchema };

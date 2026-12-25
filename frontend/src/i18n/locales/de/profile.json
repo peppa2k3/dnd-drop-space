@@ -7,5 +7,11 @@
   "saveProfile": "Profil speichern",
   "unableToSaveProfile": "Profil kann nicht gespeichert werden",
   "usedValue1Value2": "Gebraucht {{value1}} / {{value2}}",
-  "usernameRequirements": "3–32 Kleinbuchstaben, Zahlen oder Unterstriche"
+  "usernameRequirements": "3–32 Kleinbuchstaben, Zahlen oder Unterstriche",
+  "setPassword": "Passwort festlegen",
+  "passwordHelp": "Melde dich mit {{email}} und Passwort oder weiterhin mit Google an.",
+  "passwordReady": "Passwort gespeichert. Melde dich mit {{email}} und dem neuen Passwort an.",
+  "confirmGoogle": "Bestätige das oben angezeigte Google-Konto.",
+  "passwordLength": "Mindestens 8 Zeichen, höchstens 72 Byte. Manche Zeichen belegen mehrere Byte.",
+  "setupFailed": "Einrichtung fehlgeschlagen. Lade die Seite neu und versuche es erneut."
 }

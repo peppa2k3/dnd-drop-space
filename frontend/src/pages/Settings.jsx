@@ -1,3 +1,4 @@
+import PasswordSetup from '../components/settings/PasswordSetup';
 import { apiErrorMessage } from '../utils/apiErrorMessage';
 import i18n from '../i18n/config';
 import { useTranslation } from 'react-i18next';
@@ -61,6 +62,7 @@ export default function Settings() {
           <Button type="submit" loading={busy}>{i18n.t('profile:saveProfile')}</Button>
         </form>
       </div>
+      {user && <PasswordSetup key={user.id} email={user.email} />}
       <p className="text-sm">{stats ? i18n.t('profile:usedValue1Value2', { value1: formatBytes(stats.usedStorageBytes), value2: formatBytes(stats.storageLimitBytes) }) : i18n.t('common:loadingCapacityPlaceholder')}</p>
       {stats?.storageLimitBytes === 0 && <p role="alert" className="text-danger">{i18n.t('profile:capacityHasNotBeenGrantedContactTheAdministratorToUseTheRepository')}</p>}
       <Button variant="danger" onClick={logout} disabled={busy}>{i18n.t('common:signOut')}</Button>

@@ -7,5 +7,11 @@
   "saveProfile": "Save profile",
   "unableToSaveProfile": "Unable to save profile",
   "usedValue1Value2": "Used {{value1}} / {{value2}}",
-  "usernameRequirements": "3–32 lowercase letters, numbers, or underscores"
+  "usernameRequirements": "3–32 lowercase letters, numbers, or underscores",
+  "setPassword": "Set password",
+  "passwordHelp": "Sign in with {{email}} and a password next time, or keep using Google.",
+  "passwordReady": "Password set. Sign in with {{email}} and your new password.",
+  "confirmGoogle": "Confirm the Google account shown above to set a password.",
+  "passwordLength": "At least 8 characters, up to 72 bytes. Some characters use multiple bytes.",
+  "setupFailed": "Unable to set up a password. Reload and try again."
 }
